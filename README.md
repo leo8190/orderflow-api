@@ -9,6 +9,13 @@ endpoints, automated tests and container delivery.
 > self-directed technical demonstration. It does not represent a client
 > engagement or a production system.
 
+## Product interface
+
+[Ops Command Center](https://github.com/leo8190/ops-dashboard) is the Angular
+client for this API. It lists and creates orders, demonstrates idempotent
+retries, and exposes only the workflow actions allowed by the current state.
+Run both sibling repositories locally for the complete full-stack case study.
+
 ## Why this project exists
 
 Order creation is a common integration boundary. Networks retry, users
