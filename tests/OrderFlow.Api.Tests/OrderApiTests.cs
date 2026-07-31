@@ -108,6 +108,68 @@ public sealed class OrderApiTests(
             response.Content.Headers.ContentType!.MediaType);
     }
 
+    [Fact]
+    public async Task Configured_frontend_origin_can_preflight_write_requests()
+    {
+        using var request = new HttpRequestMessage(
+            HttpMethod.Options,
+            "/api/v1/orders/");
+        request.Headers.Add("Origin", "http://localhost:4200");
+        request.Headers.Add("Access-Control-Request-Method", "POST");
+        request.Headers.Add(
+            "Access-Control-Request-Headers",
+            "content-type,idempotency-key");
+
+        var response = await _client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(
+            "http://localhost:4200",
+            Assert.Single(
+                response.Headers.GetValues("Access-Control-Allow-Origin")));
+        Assert.Contains(
+            "POST",
+            response.Headers.GetValues("Access-Control-Allow-Methods"));
+    }
+
+    [Fact]
+    public async Task Browser_clients_can_read_operational_response_headers()
+    {
+        using var request = new HttpRequestMessage(
+            HttpMethod.Get,
+            "/api/v1/orders/");
+        request.Headers.Add("Origin", "http://localhost:4200");
+
+        var response = await _client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(
+            "http://localhost:4200",
+            Assert.Single(
+                response.Headers.GetValues("Access-Control-Allow-Origin")));
+
+        var exposedHeaders = string.Join(
+            ',',
+            response.Headers.GetValues("Access-Control-Expose-Headers"));
+
+        Assert.Contains("Idempotency-Replayed", exposedHeaders);
+        Assert.Contains("X-Correlation-ID", exposedHeaders);
+    }
+
+    [Fact]
+    public async Task Unconfigured_origins_do_not_receive_cors_access()
+    {
+        using var request = new HttpRequestMessage(
+            HttpMethod.Get,
+            "/api/v1/orders/");
+        request.Headers.Add("Origin", "https://untrusted.example");
+
+        var response = await _client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.False(response.Headers.Contains("Access-Control-Allow-Origin"));
+    }
+
     [Theory]
     [InlineData("/health/live")]
     [InlineData("/health/ready")]

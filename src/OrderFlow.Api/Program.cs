@@ -8,6 +8,18 @@ using OrderFlow.Api.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
+const string FrontendCorsPolicy = "Frontend";
+
+var allowedOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>() ?? [];
+
+allowedOrigins = allowedOrigins
+    .Where(static origin => !string.IsNullOrWhiteSpace(origin))
+    .Select(static origin => origin.Trim().TrimEnd('/'))
+    .Distinct(StringComparer.OrdinalIgnoreCase)
+    .ToArray();
+
 builder.Services.ConfigureHttpJsonOptions(
     options =>
     {
@@ -16,6 +28,26 @@ builder.Services.ConfigureHttpJsonOptions(
 
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
+builder.Services.AddCors(
+    options =>
+    {
+        options.AddPolicy(
+            FrontendCorsPolicy,
+            policy =>
+            {
+                if (allowedOrigins.Length > 0)
+                {
+                    policy.WithOrigins(allowedOrigins);
+                }
+
+                policy
+                    .AllowAnyHeader()
+                    .AllowAnyMethod()
+                    .WithExposedHeaders(
+                        "Idempotency-Replayed",
+                        "X-Correlation-ID");
+            });
+    });
 builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
 builder.Services.AddSingleton<IOrderRepository, InMemoryOrderRepository>();
 builder.Services.AddSingleton<OrderService>();
@@ -28,6 +60,7 @@ builder.Services
 var app = builder.Build();
 
 app.UseExceptionHandler();
+app.UseCors(FrontendCorsPolicy);
 app.Use(
     async (context, next) =>
     {
@@ -80,4 +113,3 @@ app.MapHealthChecks(
 app.Run();
 
 public partial class Program;
-

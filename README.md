@@ -25,6 +25,8 @@ API design:
 - Version checks protect updates from lost-write races.
 - Critical work is listed before lower-priority work.
 - Errors use RFC 7807-compatible problem details.
+- Browser clients can call the API from explicitly configured origins; create
+  retries can also read the replay and correlation headers.
 
 ## Technical highlights
 
@@ -92,6 +94,22 @@ Then inspect:
 The ready-to-run request collection is
 [`OrderFlow.Api.http`](src/OrderFlow.Api/OrderFlow.Api.http).
 
+### Connect a browser frontend
+
+The development configuration allows Angular's default origins,
+`http://localhost:4200` and `http://127.0.0.1:4200`. Set deployment origins
+through standard ASP.NET Core configuration, for example:
+
+```bash
+Cors__AllowedOrigins__0=https://operations.example.com \
+dotnet run --project src/OrderFlow.Api --urls http://localhost:5099
+```
+
+Additional origins use increasing indexes (`__1`, `__2`, and so on). Origins
+are explicit rather than wildcarded. The API exposes `Idempotency-Replayed`
+and `X-Correlation-ID` so a browser UI can explain safe retries and trace
+requests.
+
 ## Create and process an order
 
 Create requests require an `Idempotency-Key` between 8 and 128 characters.
@@ -111,6 +129,10 @@ curl --request POST http://localhost:5099/api/v1/orders/ \
 The response is `201 Created` and includes
 `Idempotency-Replayed: false`. Send the exact request again and the API returns
 the same order with `Idempotency-Replayed: true`.
+
+That replay is the retry contract: clients retry `POST /api/v1/orders/` with
+the same key and body. There is no separate retry endpoint and no duplicate
+order is created.
 
 ```json
 {
@@ -202,6 +224,14 @@ coverage collection, and verifies that the container builds.
 ```bash
 docker build --tag orderflow-api .
 docker run --rm --publish 8080:8080 orderflow-api
+```
+
+To call that container from another deployed frontend, add its exact origin:
+
+```bash
+docker run --rm --publish 8080:8080 \
+  --env Cors__AllowedOrigins__0=https://operations.example.com \
+  orderflow-api
 ```
 
 Open <http://localhost:8080/openapi/v1.json>.
