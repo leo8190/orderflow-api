@@ -1,0 +1,57 @@
+@OrderFlow_Api = http://localhost:5099
+@OrderId = replace-after-create
+
+### Service information
+GET {{OrderFlow_Api}}/
+Accept: application/json
+
+### Create an order
+POST {{OrderFlow_Api}}/api/v1/orders/
+Content-Type: application/json
+Idempotency-Key: demo-order-2026-0001
+
+{
+  "externalReference": "OPS-2026-0001",
+  "customerName": "Northwind Traders",
+  "description": "Prepare an expedited warehouse dispatch.",
+  "priority": "Critical"
+}
+
+### Replay the same create request safely
+POST {{OrderFlow_Api}}/api/v1/orders/
+Content-Type: application/json
+Idempotency-Key: demo-order-2026-0001
+
+{
+  "externalReference": "OPS-2026-0001",
+  "customerName": "Northwind Traders",
+  "description": "Prepare an expedited warehouse dispatch.",
+  "priority": "Critical"
+}
+
+### List the operational queue
+GET {{OrderFlow_Api}}/api/v1/orders/?status=Received&priority=Critical&page=1&pageSize=20
+Accept: application/json
+
+### Start processing
+POST {{OrderFlow_Api}}/api/v1/orders/{{OrderId}}/start
+Accept: application/json
+
+### Complete
+POST {{OrderFlow_Api}}/api/v1/orders/{{OrderId}}/complete
+Accept: application/json
+
+### Cancel an active order
+POST {{OrderFlow_Api}}/api/v1/orders/{{OrderId}}/cancel
+Content-Type: application/json
+
+{
+  "reason": "Customer requested a delivery-date change."
+}
+
+### OpenAPI
+GET {{OrderFlow_Api}}/openapi/v1.json
+
+### Readiness
+GET {{OrderFlow_Api}}/health/ready
+
