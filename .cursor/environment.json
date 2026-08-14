@@ -1,0 +1,22 @@
+{
+  "name": "OrderFlow API",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "install": "dotnet restore OrderFlow.slnx",
+  "terminals": [
+    {
+      "name": "API",
+      "command": "dotnet run --project src/OrderFlow.Api --urls http://0.0.0.0:5099",
+      "description": "OrderFlow API on port 5099"
+    }
+  ],
+  "ports": [
+    {
+      "name": "OrderFlow API",
+      "port": 5099
+    }
+  ],
+  "repositoryDependencies": ["github.com/leo8190/ops-dashboard"]
+}

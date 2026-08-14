@@ -83,6 +83,10 @@ Replacing it with SQL Server, PostgreSQL or SQLite means implementing
 `IOrderRepository`; the API and domain layers do not depend on the adapter.
 Data resets whenever the process restarts.
 
+## Cursor
+
+This repository is ready for Cursor Cloud Agents and My Machines, together with the sibling [ops-dashboard](https://github.com/leo8190/ops-dashboard). Agent notes live in `AGENTS.md`. `.cursor/environment.json` restores the solution with the .NET 10 SDK image and starts the API on port 5099. Do not add secrets to the environment file.
+
 ## Run locally
 
 Requirements: [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
