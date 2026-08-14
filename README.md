@@ -83,6 +83,11 @@ Replacing it with SQL Server, PostgreSQL or SQLite means implementing
 `IOrderRepository`; the API and domain layers do not depend on the adapter.
 Data resets whenever the process restarts.
 
+## Cursor
+
+This repo is ready to open as a Cursor project, together with the sibling
+[ops-dashboard](https://github.com/leo8190/ops-dashboard) checkout. Agent notes live in `AGENTS.md`.
+
 ## Run locally
 
 Requirements: [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
