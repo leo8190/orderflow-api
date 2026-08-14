@@ -4,6 +4,8 @@ Operational order API built with .NET 10 and C# 14. This repository is the Curso
 
 The Angular product client lives in [ops-dashboard](https://github.com/leo8190/ops-dashboard).
 
+Cloud Agent env: `.cursor/environment.json` (`.NET 10` image, API on port 5099). Do not put secrets in that file. The sibling dashboard is listed as a repository dependency.
+
 ## Commands
 
 Requires the .NET 10 SDK.
