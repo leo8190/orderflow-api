@@ -1,0 +1,13 @@
+---
+description: OrderFlow API in-memory portfolio boundaries
+alwaysApply: true
+---
+
+Public .NET portfolio API. Data lives in memory and resets when the process restarts.
+
+- Keep the in-memory `IOrderRepository` adapter unless the task explicitly asks for persistence.
+- Preserve idempotent `POST /api/v1/orders/` via `Idempotency-Key`.
+- Preserve `Received → Processing → Completed` and cancellation only while active.
+- CORS origins must stay explicit. Do not use wildcards.
+- Do not add authentication, secret stores, or telemetry exporters unless asked.
+- Do not commit secrets, connection strings, or API keys.
