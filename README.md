@@ -85,8 +85,10 @@ Data resets whenever the process restarts.
 
 ## Cursor
 
-This repo is ready to open as a Cursor project, together with the sibling
-[ops-dashboard](https://github.com/leo8190/ops-dashboard) checkout. Agent notes live in `AGENTS.md`.
+Ready for Cursor Cloud Agents and My Machines with the sibling
+[ops-dashboard](https://github.com/leo8190/ops-dashboard). Agent notes live in
+`AGENTS.md`. `.cursor/environment.json` restores the .NET 10 SDK image and
+starts the API on port 5099. Do not add secrets to the environment file.
 
 ## Run locally
 
