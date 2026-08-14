@@ -1,0 +1,14 @@
+---
+description: OrderFlow is a portfolio .NET API with in-memory state
+alwaysApply: true
+---
+
+# OrderFlow API portfolio demo
+
+- Treat this as a self-directed demo, not a client or production system.
+- Keep the in-memory repository. Do not add SQL, Redis, or cloud persistence unless the task asks for it.
+- Preserve idempotent create (`Idempotency-Key`), optimistic versions, and `Received → Processing → Completed` plus valid cancel.
+- Return RFC 7807 problem details with a stable `code`. Keep `X-Correlation-ID` on responses.
+- CORS origins stay explicit. Do not wildcard.
+- Do not commit secrets, connection strings, or API keys.
+- The Angular client is the sibling `ops-dashboard` repo.
